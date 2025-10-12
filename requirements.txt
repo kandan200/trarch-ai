@@ -1,0 +1,13 @@
+# Core dependencies
+fastapi==0.115.0
+uvicorn[standard]==0.30.0
+
+# Database & ORM
+SQLAlchemy==2.0.30
+psycopg2-binary==2.9.9
+pandas==2.2.2
+
+# Environment management
+python-dotenv==1.0.1
+pydantic==2.8.2
+pydantic-settings==2.3.4

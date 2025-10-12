@@ -1,0 +1,37 @@
+{
+    "document_id": "9f2b6c8e-... ",
+    "patient_id": "patient-1",
+    "encounter_id": "enc-2025-10-12-001",
+    "lab_report": {
+      "report_date": "2025-10-12T10:35:00Z",
+      "source_lab": "CityLab",
+      "accession_number": "AC-20251012-4432",
+      "tests": [
+        {
+          "test_name": "Troponin I",
+          "loinc_code": "42757-5",
+          "value": 0.04,
+          "unit": "ng/mL",
+          "reference_range": "0.00-0.04",
+          "abnormal_flag": "H",
+          "specimen_datetime": "2025-10-12T09:45:00Z",
+          "provenance": {
+            "page": 1,
+            "bbox": [120, 340, 480, 365],
+            "ocr_confidence": 0.92,
+            "extract_confidence": 0.88,
+            "model_version": "layoutlm-v1-2025-10"
+          }
+        },
+        {
+          "test_name": "CK-MB",
+          "loinc_code": "2157-6",
+          "value": 2.1,
+          "unit": "ng/mL",
+          "reference_range": "0.0-5.0",
+          "abnormal_flag": "N",
+          "specimen_datetime": "2025-10-12T09:45:00Z"
+        }
+      ]
+    }
+  }

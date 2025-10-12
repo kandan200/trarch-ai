@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: medical_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: medical_ai
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+      - ./init:/docker-entrypoint-initdb.d
+    ports:
+      - "5432:5432"
+    networks:
+      - medical_net
+
+  fhir:
+    image: hapiproject/hapi:v6.6.0
+    container_name: hapi_fhir
+    restart: unless-stopped
+    ports:
+      - "8082:8082"
+    environment:
+      - HAPI_FHIR_VERSION=R4
+    networks:
+      - medical_net
+
+  api:
+    build:
+      context: .
+    container_name: medical_api
+    ports:
+      - "8000:8000"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: medical_ai
+      POSTGRES_HOST: medical_postgres
+    depends_on:
+      - db
+
+networks:
+  medical_net:
+    driver: bridge

@@ -1,0 +1,7 @@
+> healthcare:   better care
+                reduced errors
+            
+> administration:   better planning, budgetting, forcasting
+                    easier claims management (insurance)
+
+> public health:    optimize epidemiology & research

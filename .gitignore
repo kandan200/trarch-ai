@@ -1,3 +1,7 @@
+/data
+
+/venv
+
 # Compiled class file
 *.class
 
