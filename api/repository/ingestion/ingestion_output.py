@@ -1,17 +1,12 @@
-from sqlalchemy import (
-    Column, Text, JSON, TIMESTAMP, ForeignKey, Boolean, Numeric
-)
-from sqlalchemy.dialects.postgresql import UUID
-import uuid
-from database import Base
+from schema.ingestion.ingestion_output import IngestionOutputCreate
+from models.ingestion.ingestion_output import IngestionOutput
+from repository.base_repo import BaseRepository
+class IngestionOutputRepository(BaseRepository):
+    model = IngestionOutput
 
-
-class IngestionOutput(Base):
-    __tablename__ = "ingestion_output"
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    ingestion_process_id = Column(UUID(as_uuid=True), ForeignKey("ingestion_process.id"))
-    raw_text = Column(Text)
-    structured_json = Column(JSON)
-    confidence_score = Column(Numeric(5, 2))
-    validated = Column(Boolean, default=False)
-    created_at = Column(TIMESTAMP)
+    async def create(self, data: IngestionOutputCreate):
+        output = IngestionOutput(**data.dict())
+        self.db.add(output)
+        await self.db.commit()
+        await self.db.refresh(output)
+        return output

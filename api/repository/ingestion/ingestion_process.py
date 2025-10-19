@@ -1,21 +1,12 @@
-from sqlalchemy import (
-    Column, String, Text, JSON, TIMESTAMP, ForeignKey,
-)
-from sqlalchemy.dialects.postgresql import UUID
-import uuid
-from database import Base
+from schema.ingestion.ingestion_process import IngestionProcessCreate
+from models.ingestion.ingestion_process import IngestionProcess
+from repository.base_repo import BaseRepository
+class IngestionProcessRepository(BaseRepository):
+    model = IngestionProcess
 
-
-class IngestionProcess(Base):
-    __tablename__ = "ingestion_process"
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    ingestion_document_id = Column(UUID(as_uuid=True), ForeignKey("ingestion_document.id"))
-    process_type = Column(String(64))
-    model_name = Column(Text)
-    model_version = Column(Text)
-    parameters = Column(JSON)
-    started_at = Column(TIMESTAMP)
-    completed_at = Column(TIMESTAMP)
-    status = Column(String(32), default='completed')
-    log = Column(Text)
-
+    async def create(self, data: IngestionProcessCreate):
+        process = IngestionProcess(**data.dict())
+        self.db.add(process)
+        await self.db.commit()
+        await self.db.refresh(process)
+        return process

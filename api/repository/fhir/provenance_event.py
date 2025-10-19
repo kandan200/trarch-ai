@@ -1,17 +1,17 @@
-from sqlalchemy import (
-    Column, String, JSON, TIMESTAMP
-)
-from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy.orm import relationship
-import uuid
-from database import Base
+from schema.fhir.provenance_event import ProvenanceEventCreate
+from models.fhir.provenance_event import ProvenanceEvent
+from repository.base_repo import BaseRepository
+from sqlalchemy.future import select
+class ProvenanceEventRepository(BaseRepository):
+    model = ProvenanceEvent
 
-class ProvenanceEvent(Base):
-    __tablename__ = "provenance_event"
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    target_resource = Column(String(64))
-    target_id = Column(UUID(as_uuid=True))
-    activity = Column(String(128))
-    agent = Column(JSON)
-    recorded = Column(TIMESTAMP)
-    details = Column(JSON)
+    async def create(self, data: ProvenanceEventCreate):
+        provenance_event = ProvenanceEvent(**data.dict())
+        self.db.add(provenance_event)
+        await self.db.commit()
+        await self.db.refresh(provenance_event)
+        return provenance_event
+    
+    async def list_events_by_target(self, target_resource: str | None = None):
+        result = await self.db.execute(select(self.model).where(self.model.target_resource == target_resource))
+        return result.scalars().all()

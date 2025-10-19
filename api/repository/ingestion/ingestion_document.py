@@ -1,20 +1,12 @@
-from sqlalchemy import (
-    Column, String, Text, TIMESTAMP
-)
-from sqlalchemy.dialects.postgresql import UUID
-import uuid
-from database import Base
+from schema.ingestion.ingestion_document import IngestionDocumentCreate
+from models.ingestion.ingestion_document import IngestionDocument
+from repository.base_repo import BaseRepository
+class IngestionDocumentRepository(BaseRepository):
+    model = IngestionDocument
 
-
-class IngestionDocument(Base):
-    __tablename__ = "ingestion_document"
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    source_path = Column(Text)
-    file_name = Column(Text)
-    mime_type = Column(String(64))
-    ingest_method = Column(String(64))
-    uploader_id = Column(String(128))
-    document_category = Column(String(64))
-    received_at = Column(TIMESTAMP)
-    status = Column(String(32), default='pending')
-    notes = Column(Text)
+    async def create(self, data: IngestionDocumentCreate):
+        document = IngestionDocument(**data.dict())
+        self.db.add(document)
+        await self.db.commit()
+        await self.db.refresh(document)
+        return document

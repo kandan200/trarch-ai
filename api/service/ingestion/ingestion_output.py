@@ -1,0 +1,23 @@
+# services/ingestion_output_service.py
+from repository.ingestion.ingestion_output import IngestionOutputRepository
+from schema.ingestion.ingestion_output import IngestionOutputCreate
+from sqlalchemy.ext.asyncio import AsyncSession
+from service.utils import save_fhir_copy
+
+
+class IngestionOutputService:
+    def __init__(self, db: AsyncSession):
+        self.repo = IngestionOutputRepository(db)
+        self.db = db
+
+    async def create_ingestion_output(self, data: IngestionOutputCreate):
+        output = await self.repo.create(data)
+        fhir_json = {
+            "resourceType": "Bundle",
+            "id": str(output.id),
+            "type": "collection",
+            "timestamp": str(output.created_at),
+            "entry": [{"resource": entry} for entry in output.resources],
+        }
+        await save_fhir_copy(self.db, "Bundle", str(output.id), "ingestion_output", output.id, fhir_json)
+        return output

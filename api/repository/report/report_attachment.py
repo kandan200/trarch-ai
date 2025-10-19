@@ -1,18 +1,12 @@
-from sqlalchemy import (
-    Column, Text, TIMESTAMP
-)
-from sqlalchemy.dialects.postgresql import UUID
-import uuid
-from database import Base
+from schema.report.report_attachment import ReportAttachmentCreate
+from models.report.report_attachment import ReportAttachment
+from repository.base_repo import BaseRepository
+class ReportAttachmentRepository(BaseRepository):
+    model = ReportAttachment
 
-
-class ReportAttachment(Base):
-    __tablename__ = "report_attachment"
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    related_report_type = Column(Text)
-    related_report_id = Column(Text)
-    filename = Column(Text)
-    s3_path = Column(Text)
-    mime_type = Column(Text)
-    fhir_path = Column(Text, default="Observation")
-    created_at = Column(TIMESTAMP)
+    async def create(self, data: ReportAttachmentCreate):
+        report = ReportAttachment(**data.dict())
+        self.db.add(report)
+        await self.db.commit()
+        await self.db.refresh(report)
+        return report

@@ -324,6 +324,49 @@ CREATE TABLE IF NOT EXISTS report_attachment (
   created_at TIMESTAMP WITH TIME ZONE DEFAULT now()
 );
 
+
+-- ========================================
+-- Observation Table (FHIR: Observation)
+-- ========================================
+CREATE TABLE IF NOT EXISTS observation (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    patient_id UUID NOT NULL REFERENCES patient(id) ON DELETE CASCADE,
+    encounter_id UUID REFERENCES encounter(id) ON DELETE SET NULL,
+    status VARCHAR(32) NOT NULL,                  -- e.g. final, amended, registered
+    category VARCHAR(64),                         -- e.g. vital-signs, laboratory
+    code TEXT NOT NULL,                           -- LOINC or SNOMED code
+    display TEXT,                                 -- Human-readable code text
+    effective_datetime TIMESTAMP,                 -- When observation was made
+    value_quantity DOUBLE PRECISION,              -- e.g. 120
+    value_unit VARCHAR(32),                       -- e.g. mmHg, bpm
+    interpretation VARCHAR(64),                   -- e.g. normal, high, low
+    note TEXT,                                    -- clinician comments
+    performer VARCHAR(128),                       -- clinician or system
+    fhir_path TEXT DEFAULT 'Observation',         -- link to FHIR mapping
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
+-- ========================================
+-- Condition Table (FHIR: Condition)
+-- ========================================
+CREATE TABLE IF NOT EXISTS condition (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    patient_id UUID NOT NULL REFERENCES patient(id) ON DELETE CASCADE,
+    encounter_id UUID REFERENCES encounter(id) ON DELETE SET NULL,
+    clinical_status VARCHAR(32),                  -- active, remission, resolved
+    verification_status VARCHAR(32),              -- confirmed, unconfirmed
+    category VARCHAR(64),                         -- e.g. problem-list-item
+    code TEXT NOT NULL,                           -- SNOMED/ICD code
+    display TEXT,                                 -- Human-readable label
+    onset_date TIMESTAMP,                         -- when condition began
+    abatement_date TIMESTAMP,                     -- when condition resolved
+    severity VARCHAR(32),                         -- mild, moderate, severe
+    recorded_by VARCHAR(128),
+    note TEXT,
+    fhir_path TEXT DEFAULT 'Condition',
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
 ---------------------------------------------------------
 -- E. INDEXES
 ---------------------------------------------------------

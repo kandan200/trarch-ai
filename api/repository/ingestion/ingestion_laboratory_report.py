@@ -1,22 +1,12 @@
-from sqlalchemy import (
-    Column, String, Text, TIMESTAMP, JSON, ForeignKey
-)
-from sqlalchemy.dialects.postgresql import UUID
-import uuid
-from database import Base
+from schema.ingestion.ingestion_laboratory_report import IngestionLaboratoryReportCreate
+from models.ingestion.ingestion_laboratory_report import IngestionLaboratoryReport
+from repository.base_repo import BaseRepository
+class IngestionLaboratoryReportRepository(BaseRepository):
+    model = IngestionLaboratoryReport
 
-
-class IngestionLaboratoryReport(Base):
-    __tablename__ = "ingestion_laboratory_report"
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    patient_id = Column(UUID(as_uuid=True), ForeignKey("patient.id"))
-    encounter_id = Column(UUID(as_uuid=True), ForeignKey("encounter.id"))
-    ingestion_document_id = Column(UUID(as_uuid=True), ForeignKey("ingestion_document.id"))
-    source_lab = Column(Text)
-    accession_number = Column(String(128))
-    report_date = Column(TIMESTAMP)
-    report_text = Column(Text)
-    report_json = Column(JSON)
-    provenance = Column(JSON)
-    fhir_path = Column(Text, default='DiagnosticReport')
-    created_at = Column(TIMESTAMP)
+    async def create(self, data: IngestionLaboratoryReportCreate):
+        report = IngestionLaboratoryReport(**data.dict())
+        self.db.add(report)
+        await self.db.commit()
+        await self.db.refresh(report)
+        return report

@@ -1,19 +1,12 @@
-from sqlalchemy import (
-    Column, String, Text, Date, JSON, TIMESTAMP,
-)
-from sqlalchemy.dialects.postgresql import UUID
-import uuid
-from database import Base
+from schema.clinical.patient import PatientCreate
+from models.clinical.patient import Patient
+from repository.base_repo import BaseRepository
+class PatientRepository(BaseRepository):
+    model = Patient
 
-
-class Patient(Base):
-    __tablename__ = "patient"
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    fhir_id = Column(String(128), unique=True)
-    identifier = Column(Text)
-    name = Column(Text)
-    gender = Column(String(16))
-    birth_date = Column(Date)
-    address = Column(JSON)
-    telecom = Column(JSON)
-    created_at = Column(TIMESTAMP)
+    async def create(self, data: PatientCreate):
+        patient = Patient(**data.dict())
+        self.db.add(patient)
+        await self.db.commit()
+        await self.db.refresh(patient)
+        return patient
