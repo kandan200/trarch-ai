@@ -1,25 +1,31 @@
-from datetime import datetime
-from typing import Optional, Any, Dict
-from uuid import UUID
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.ext.asyncio import AsyncSession
+from database import get_db
+from service.ingestion.ingestion_laboratory_report import IngestionLaboratoryReportService
+from schema.ingestion.ingestion_laboratory_report import IngestionLaboratoryReportCreate, IngestionLaboratoryReportRead
+import uuid
 
-class IngestionLaboratoryReportBase(BaseModel):
-    patient_id: Optional[UUID]
-    encounter_id: Optional[UUID]
-    ingestion_document_id: Optional[UUID]
-    source_lab: Optional[str]
-    accession_number: Optional[str]
-    report_date: Optional[datetime]
-    report_text: Optional[str]
-    report_json: Optional[Dict[str, Any]]
-    provenance: Optional[Dict[str, Any]]
-    fhir_path: Optional[str] = "DiagnosticReport"
-    created_at: Optional[datetime]
+router = APIRouter(prefix="/api", tags=["Ingestion"])
 
-class IngestionLaboratoryReportCreate(IngestionLaboratoryReportBase):
-    pass
+@router.post("/ingestion-laboratory-report", response_model=IngestionLaboratoryReportRead)
+async def create_ingestion_laboratory_report(payload: IngestionLaboratoryReportCreate, db: AsyncSession = Depends(get_db)):
+    service = IngestionLaboratoryReportService(db)
+    return await service.create_ingestion_laboratory_report(payload)
 
-class IngestionLaboratoryReportRead(IngestionLaboratoryReportBase):
-    id: UUID
-    class Config:
-        orm_mode = True
+@router.get("/ingestion-laboratory-report/{id}", response_model=IngestionLaboratoryReportRead)
+async def get_ingestion_laboratory_report(id: uuid.UUID, db: AsyncSession = Depends(get_db)):
+    service = IngestionLaboratoryReportService(db)
+    result = await service.get_laboratory_report(id)
+    if not result:
+        raise HTTPException(status_code=404, detail="Ingestion laboratory report not found")
+    return result
+
+@router.get("/ingestion-laboratory-report", response_model=list[IngestionLaboratoryReportRead])
+async def list_ingestion_laboratory_reports(db: AsyncSession = Depends(get_db)):
+    service = IngestionLaboratoryReportService(db)
+    return await service.list_laboratory_reports()
+
+@router.delete("/ingestion-laboratory-report/{id}")
+async def delete_ingestion_laboratory_report(id: uuid.UUID, db: AsyncSession = Depends(get_db)):
+    service = IngestionLaboratoryReportService(db)
+    return await service.repo.delete(id)

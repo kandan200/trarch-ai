@@ -23,3 +23,9 @@ class IngestionProcessService:
         }
         await save_fhir_copy(self.db, "Task", str(process.id), "ingestion_process", process.id, fhir_json)
         return process
+    
+    async def list_ingestion_processes(self):
+        return await self.repo.get_all()
+
+    async def get_ingestion_process(self, process_id):
+        return await self.repo.get(process_id)

@@ -1,25 +1,31 @@
-from datetime import datetime
-from typing import Optional, Any, Dict
-from uuid import UUID
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.ext.asyncio import AsyncSession
+from database import get_db
+from service.orders.lab_order import LabOrderService
+from schema.orders.lab_order import LabOrderCreate, LabOrderRead
+import uuid
 
-class LabOrderBase(BaseModel):
-    order_id: Optional[str]
-    patient_id: Optional[str]
-    encounter_id: Optional[str]
-    requester_id: Optional[str]
-    order_datetime: Optional[datetime]
-    priority: Optional[str]
-    status: Optional[str] = "active"
-    order_payload: Optional[Dict[str, Any]]
-    provenance: Optional[Dict[str, Any]]
-    fhir_path: Optional[str] = "ServiceRequest"
-    created_at: Optional[datetime]
+router = APIRouter(prefix="/api", tags=["Orders"])
 
-class LabOrderCreate(LabOrderBase):
-    pass
+@router.post("/lab-order", response_model=LabOrderRead)
+async def create_lab_order(payload: LabOrderCreate, db: AsyncSession = Depends(get_db)):
+    service = LabOrderService(db)
+    return await service.create_lab_order(payload)
 
-class LabOrderRead(LabOrderBase):
-    id: UUID
-    class Config:
-        orm_mode = True
+@router.get("/lab-order/{id}", response_model=LabOrderRead)
+async def get_lab_order(id: uuid.UUID, db: AsyncSession = Depends(get_db)):
+    service = LabOrderService(db)
+    result = await service.get_order(id)
+    if not result:
+        raise HTTPException(status_code=404, detail="Lab order not found")
+    return result
+
+@router.get("/lab-order", response_model=list[LabOrderRead])
+async def list_lab_orders(db: AsyncSession = Depends(get_db)):
+    service = LabOrderService(db)
+    return await service.list_orders()
+
+@router.delete("/lab-order/{id}")
+async def delete_lab_order(id: uuid.UUID, db: AsyncSession = Depends(get_db)):
+    service = LabOrderService(db)
+    return await service.repo.delete(id)

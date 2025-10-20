@@ -18,5 +18,7 @@ class EncounterCreate(EncounterBase):
 
 class EncounterRead(EncounterBase):
     id: UUID
-    class Config:
-        orm_mode = True
+    
+    model_config = {
+        "from_attributes": True
+    }

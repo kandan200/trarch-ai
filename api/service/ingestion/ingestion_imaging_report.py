@@ -23,3 +23,9 @@ class IngestionImagingReportService:
         }
         await save_fhir_copy(self.db, "DiagnosticReport", str(report.id), "ingestion_imaging_report", report.id, fhir_json)
         return report
+    
+    async def list_imaging_reports(self):
+        return await self.repo.get_all()
+
+    async def get_imaging_report(self, report_id):
+        return await self.repo.get(report_id)

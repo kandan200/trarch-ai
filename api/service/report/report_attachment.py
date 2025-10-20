@@ -26,3 +26,9 @@ class ReportAttachmentService:
         }
         await save_fhir_copy(self.db, "DocumentReference", str(attachment.id), "report_attachment", attachment.id, fhir_json)
         return attachment
+    
+    async def list_attachments(self):
+        return await self.repo.get_all()
+
+    async def get_attachment(self, attachment_id):
+        return await self.repo.get(attachment_id)

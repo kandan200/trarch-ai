@@ -21,3 +21,9 @@ class IngestionOutputService:
         }
         await save_fhir_copy(self.db, "Bundle", str(output.id), "ingestion_output", output.id, fhir_json)
         return output
+    
+    async def list_ingestion_outputs(self):
+        return await self.repo.get_all()
+
+    async def get_ingestion_output(self, output_id):
+        return await self.repo.get(output_id)

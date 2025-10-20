@@ -1,25 +1,31 @@
-from datetime import date, datetime
-from typing import Optional, Any, Dict
-from uuid import UUID
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.ext.asyncio import AsyncSession
+from database import get_db
+from service.ingestion.ingestion_imaging_report import IngestionImagingReportService
+from schema.ingestion.ingestion_imaging_report import IngestionImagingReportCreate, IngestionImagingReportRead
+import uuid
 
-class IngestionImagingReportBase(BaseModel):
-    patient_id: Optional[UUID]
-    encounter_id: Optional[UUID]
-    ingestion_document_id: Optional[UUID]
-    modality: Optional[str]
-    study_datetime: Optional[datetime]
-    finding_text: Optional[str]
-    impression_text: Optional[str]
-    dcm_reference: Optional[str]
-    provenance: Optional[Dict[str, Any]]
-    fhir_path: Optional[str] = "DiagnosticReport"
-    created_at: Optional[datetime]
+router = APIRouter(prefix="/api", tags=["Ingestion"])
 
-class IngestionImagingReportCreate(IngestionImagingReportBase):
-    pass
+@router.post("/ingestion-imaging-report", response_model=IngestionImagingReportRead)
+async def create_ingestion_imaging_report(payload: IngestionImagingReportCreate, db: AsyncSession = Depends(get_db)):
+    service = IngestionImagingReportService(db)
+    return await service.create_ingestion_imaging_report(payload)
 
-class IngestionImagingReportRead(IngestionImagingReportBase):
-    id: UUID
-    class Config:
-        orm_mode = True
+@router.get("/ingestion-imaging-report/{id}", response_model=IngestionImagingReportRead)
+async def get_ingestion_imaging_report(id: uuid.UUID, db: AsyncSession = Depends(get_db)):
+    service = IngestionImagingReportService(db)
+    result = await service.get_imaging_report(id)
+    if not result:
+        raise HTTPException(status_code=404, detail="Ingestion imaging report not found")
+    return result
+
+@router.get("/ingestion-imaging-report", response_model=list[IngestionImagingReportRead])
+async def list_ingestion_imaging_reports(db: AsyncSession = Depends(get_db)):
+    service = IngestionImagingReportService(db)
+    return await service.list_imaging_reports()
+
+@router.delete("/ingestion-imaging-report/{id}")
+async def delete_ingestion_imaging_report(id: uuid.UUID, db: AsyncSession = Depends(get_db)):
+    service = IngestionImagingReportService(db)
+    return await service.repo.delete(id)

@@ -21,3 +21,9 @@ class MedicationOrderService:
         }
         await save_fhir_copy(self.db, "MedicationRequest", str(order.id), "medication_order", order.id, fhir_json)
         return order
+    
+    async def list_orders(self):
+        return await self.repo.get_all()
+
+    async def get_order(self, order_id):
+        return await self.repo.get(order_id)

@@ -22,3 +22,9 @@ class IngestionMedicationReportService:
         }
         await save_fhir_copy(self.db, "MedicationStatement", str(report.id), "ingestion_medication_report", report.id, fhir_json)
         return report
+    
+    async def list_medication_reports(self):
+        return await self.repo.get_all()
+
+    async def get_medication_report(self, report_id):
+        return await self.repo.get(report_id)

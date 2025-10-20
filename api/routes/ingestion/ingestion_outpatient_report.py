@@ -1,26 +1,31 @@
-from datetime import datetime
-from typing import Optional, Any, Dict
-from uuid import UUID
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.ext.asyncio import AsyncSession
+from database import get_db
+from service.ingestion.ingestion_outpatient_report import IngestionOutpatientReportService
+from schema.ingestion.ingestion_outpatient_report import IngestionOutpatientReportCreate, IngestionOutpatientReportRead
+import uuid
 
-class IngestionOutpatientReportBase(BaseModel):
-    encounter_id: Optional[UUID]
-    patient_id: Optional[UUID]
-    ingestion_document_id: Optional[UUID]
-    chief_complaint: Optional[str]
-    assessment: Optional[str]
-    plan: Optional[str]
-    follow_up: Optional[str]
-    author_id: Optional[UUID]
-    report_datetime: Optional[datetime]
-    provenance: Optional[Dict[str, Any]]
-    fhir_path: Optional[str] = "Composition"
-    created_at: Optional[datetime]
+router = APIRouter(prefix="/api", tags=["Ingestion"])
 
-class IngestionOutpatientReportCreate(IngestionOutpatientReportBase):
-    pass
+@router.post("/ingestion-outpatient-report", response_model=IngestionOutpatientReportRead)
+async def create_ingestion_outpatient_report(payload: IngestionOutpatientReportCreate, db: AsyncSession = Depends(get_db)):
+    service = IngestionOutpatientReportService(db)
+    return await service.create_ingestion_outpatient_report(payload)
 
-class IngestionOutpatientReportRead(IngestionOutpatientReportBase):
-    id: UUID
-    class Config:
-        orm_mode = True
+@router.get("/ingestion-outpatient-report/{id}", response_model=IngestionOutpatientReportRead)
+async def get_ingestion_outpatient_report(id: uuid.UUID, db: AsyncSession = Depends(get_db)):
+    service = IngestionOutpatientReportService(db)
+    result = await service.get_outpatient_report(id)
+    if not result:
+        raise HTTPException(status_code=404, detail="Ingestion outpatient report not found")
+    return result
+
+@router.get("/ingestion-outpatient-report", response_model=list[IngestionOutpatientReportRead])
+async def list_ingestion_outpatient_reports(db: AsyncSession = Depends(get_db)):
+    service = IngestionOutpatientReportService(db)
+    return await service.list_outpatient_reports()
+
+@router.delete("/ingestion-outpatient-report/{id}")
+async def delete_ingestion_outpatient_report(id: uuid.UUID, db: AsyncSession = Depends(get_db)):
+    service = IngestionOutpatientReportService(db)
+    return await service.repo.delete(id)

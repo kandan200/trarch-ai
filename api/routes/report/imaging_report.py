@@ -1,24 +1,31 @@
-from datetime import datetime
-from typing import Optional, Any, Dict
-from uuid import UUID
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.ext.asyncio import AsyncSession
+from database import get_db
+from service.report.imaging_report import ImagingReportService
+from schema.report.imaging_report import ImagingReportCreate, ImagingReportRead
+import uuid
 
-class ImagingReportBase(BaseModel):
-    patient_id: Optional[str]
-    encounter_id: Optional[str]
-    modality: Optional[str]
-    study_datetime: Optional[datetime]
-    finding_text: Optional[str]
-    impression_text: Optional[str]
-    dcm_reference: Optional[str]
-    provenance: Optional[Dict[str, Any]]
-    fhir_path: Optional[str] = "Observation"
-    created_at: Optional[datetime]
+router = APIRouter(prefix="/api", tags=["Reports"])
 
-class ImagingReportCreate(ImagingReportBase):
-    pass
+@router.post("/imaging-report", response_model=ImagingReportRead)
+async def create_imaging_report(payload: ImagingReportCreate, db: AsyncSession = Depends(get_db)):
+    service = ImagingReportService(db)
+    return await service.create_imaging_report(payload)
 
-class ImagingReportRead(ImagingReportBase):
-    id: UUID
-    class Config:
-        orm_mode = True
+@router.get("/imaging-report/{id}", response_model=ImagingReportRead)
+async def get_imaging_report(id: uuid.UUID, db: AsyncSession = Depends(get_db)):
+    service = ImagingReportService(db)
+    result = await service.get_report(id)
+    if not result:
+        raise HTTPException(status_code=404, detail="Imaging report not found")
+    return result
+
+@router.get("/imaging-report", response_model=list[ImagingReportRead])
+async def list_imaging_reports(db: AsyncSession = Depends(get_db)):
+    service = ImagingReportService(db)
+    return await service.list_reports()
+
+@router.delete("/imaging-report/{id}")
+async def delete_imaging_report(id: uuid.UUID, db: AsyncSession = Depends(get_db)):
+    service = ImagingReportService(db)
+    return await service.repo.delete(id)

@@ -26,5 +26,5 @@ class IngestionDocumentService:
     async def list_documents(self):
         return await self.repo.get_all()
 
-    async def get_document(self, practitioner_id):
-        return await self.repo.get(practitioner_id)
+    async def get_document(self, document_id):
+        return await self.repo.get(document_id)

@@ -21,3 +21,9 @@ class LabResultService:
         }
         await save_fhir_copy(self.db, "Observation", str(result.id), "lab_result", result.id, fhir_json)
         return result
+
+    async def list_lab_results(self):
+        return await self.repo.get_all()
+
+    async def get_lab_result(self, result_id):
+        return await self.repo.get(result_id)

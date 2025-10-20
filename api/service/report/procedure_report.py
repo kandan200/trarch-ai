@@ -21,3 +21,9 @@ class ProcedureReportService:
         }
         await save_fhir_copy(self.db, "Procedure", str(report.id), "procedure_report", report.id, fhir_json)
         return report
+    
+    async def list_reports(self):
+        return await self.repo.get_all()
+
+    async def get_report(self, report_id):
+        return await self.repo.get(report_id)
