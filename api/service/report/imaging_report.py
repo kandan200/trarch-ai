@@ -3,6 +3,7 @@ from repository.report.imaging_report import ImagingReportRepository
 from schema.report.imaging_report import ImagingReportCreate
 from sqlalchemy.ext.asyncio import AsyncSession
 from service.utils import save_fhir_copy
+from datetime import datetime
 
 class ImagingReportService:
     def __init__(self, db: AsyncSession):
@@ -14,13 +15,13 @@ class ImagingReportService:
         fhir_json = {
             "resourceType": "DiagnosticReport",
             "id": str(report.id),
-            "status": report.status,
+            "modality": report.modality,
             "category": [{"text": "imaging"}],
-            "code": {"text": report.report_type},
+            "code": {"text": report.dcm_reference},
             "subject": {"reference": f"Patient/{report.patient_id}"},
-            "result": [{"reference": f"Observation/{report.observation_id}"}]
+            # "result": [{"reference": f"Observation/{report.observation_id}"}]
         }
-        await save_fhir_copy(self.db, "DiagnosticReport", str(report.id), "imaging_report", report.id, fhir_json)
+        await save_fhir_copy(self.db, "DiagnosticReport", str(report.id), "imaging_report", report.id, fhir_json, datetime.utcnow)
         return report
     
     async def list_reports(self):

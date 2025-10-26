@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Optional, Any, Dict
 from uuid import UUID
-from pydantic import BaseModel
+from pydantic import BaseModel,Field
 
 class ProvenanceEventBase(BaseModel):
     target_resource: Optional[str]
@@ -13,6 +13,7 @@ class ProvenanceEventBase(BaseModel):
 
 class ProvenanceEventCreate(ProvenanceEventBase):
     pass
+    # recorded: datetime = Field(default_factory=datetime.utcnow)
 
 class ProvenanceEventRead(ProvenanceEventBase):
     id: UUID

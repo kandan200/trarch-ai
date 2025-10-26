@@ -1,5 +1,5 @@
 from sqlalchemy import (
-    Column, String, Text, TIMESTAMP
+    Column, String, Text, DateTime
 )
 from sqlalchemy.dialects.postgresql import UUID
 import uuid
@@ -15,6 +15,6 @@ class IngestionDocument(Base):
     ingest_method = Column(String(64))
     uploader_id = Column(String(128))
     document_category = Column(String(64))
-    received_at = Column(TIMESTAMP)
+    received_at = Column(DateTime(timezone=True))
     status = Column(String(32), default='pending')
     notes = Column(Text)

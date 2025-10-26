@@ -3,6 +3,7 @@ from repository.fhir.provenance_event import ProvenanceEventRepository
 from schema.fhir.provenance_event import ProvenanceEventCreate
 from sqlalchemy.ext.asyncio import AsyncSession
 from service.utils import save_fhir_copy
+from datetime import datetime
 
 
 class ProvenanceEventService:
@@ -16,7 +17,7 @@ class ProvenanceEventService:
             "resourceType": "Provenance",
             "id": str(event.id),
             "recorded": str(event.recorded),
-            "activity": {"text": event.target_resource},
+            "activity": {"text": event.target_resource + " " + event.activity},
             "agent": [{"who": {"display": event.agent}}],
             "entity": [
                 {
@@ -25,7 +26,7 @@ class ProvenanceEventService:
                 }
             ],
         }
-        await save_fhir_copy(self.db, "Provenance", str(event.id), "provenance_event", event.id, fhir_json)
+        await save_fhir_copy(self.db, "Provenance", str(event.id), "provenance_event", event.id, fhir_json, datetime.utcnow)
         return event
 
     async def get_event_by_id(self, event_id: str):

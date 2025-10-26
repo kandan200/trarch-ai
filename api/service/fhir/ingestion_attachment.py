@@ -3,6 +3,7 @@ from repository.fhir.ingestion_attachment import IngestionAttachmentRepository
 from schema.fhir.ingestion_attachment import IngestionAttachmentCreate
 from sqlalchemy.ext.asyncio import AsyncSession
 from service.utils import save_fhir_copy
+from datetime import datetime
 
 
 class IngestionAttachmentService:
@@ -16,15 +17,15 @@ class IngestionAttachmentService:
             "resourceType": "Media",
             "id": str(attachment.id),
             "status": "completed",
-            "type": {"text": attachment.file_type},
+            "type": {"text": attachment.parent_resource},
             "content": {
                 "contentType": attachment.mime_type,
-                "url": attachment.s3_path,
-                "title": attachment.filename,
+                "url": attachment.storage_uri,
+                "title": attachment.file_name,
             },
             "subject": {"reference": f"Patient/{attachment.patient_id}"} if getattr(attachment, "patient_id", None) else None,
         }
-        await save_fhir_copy(self.db, "Media", str(attachment.id), "ingestion_attachment", attachment.id, fhir_json)
+        await save_fhir_copy(self.db, "Media", str(attachment.id), "ingestion_attachment", attachment.id, fhir_json, datetime.utcnow)
         return attachment
     
     async def list_attachments(self):

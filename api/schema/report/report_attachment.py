@@ -1,5 +1,5 @@
 # schemas/report_attachment.py
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import Optional
 from datetime import datetime
 from uuid import UUID
@@ -13,7 +13,7 @@ class ReportAttachmentBase(BaseModel):
     fhir_path: Optional[str] = "Observation"
 
 class ReportAttachmentCreate(ReportAttachmentBase):
-    pass
+    created_at: datetime = Field(default_factory=datetime.utcnow)
 
 class ReportAttachmentRead(ReportAttachmentBase):
     id: UUID

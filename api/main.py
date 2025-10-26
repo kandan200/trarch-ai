@@ -9,7 +9,7 @@ from routes.ingestion import (
     ingestion_outpatient_report, ingestion_output, ingestion_process
 )
 from routes.orders import lab_order, medication_order, procedure_order
-from routes.report import diagnostic_report, imaging_report, lab_result, procedure_report
+from routes.report import diagnostic_report, imaging_report, lab_result, procedure_report, report_attachment
 
 app = FastAPI(title="TrarchAI API")
 for r in [
@@ -18,7 +18,7 @@ for r in [
     ingestion_imaging_report.router, ingestion_laboratory_report.router, ingestion_medication_report.router, 
     ingestion_outpatient_report.router, ingestion_output.router, ingestion_process.router, lab_order.router, 
     medication_order.router, procedure_order.router, diagnostic_report.router, imaging_report.router,lab_result.router, 
-    procedure_report.router
+    procedure_report.router, report_attachment.router
 ]:
     app.include_router(r)
 

@@ -13,7 +13,7 @@ class FHIRResource(Base):
     resource_type = Column(String(64), nullable=False)
     resource_id = Column(String(128))
     source_table = Column(String(128))
-    source_record_id = Column(String(128))
+    source_record_id = Column(UUID(as_uuid=True))
     fhir_json = Column(JSON)
     created_at = Column(DateTime(timezone=True), default=datetime.utcnow)
     last_updated_at = Column(DateTime(timezone=True), default=datetime.utcnow)

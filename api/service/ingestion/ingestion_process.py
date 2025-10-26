@@ -3,7 +3,7 @@ from repository.ingestion.ingestion_process import IngestionProcessRepository
 from schema.ingestion.ingestion_process import IngestionProcessCreate
 from sqlalchemy.ext.asyncio import AsyncSession
 from service.utils import save_fhir_copy
-
+from datetime import datetime
 
 class IngestionProcessService:
     def __init__(self, db: AsyncSession):
@@ -17,11 +17,11 @@ class IngestionProcessService:
             "id": str(process.id),
             "status": process.status,
             "intent": "order",
-            "description": process.description,
-            "for": {"reference": f"Patient/{process.patient_id}"},
-            "authoredOn": str(process.created_at)
+            "type": process.process_type,
+            # "for": {"reference": f"Patient/{process.patient_id}"},
+            # "authoredOn": str(process.created_at)
         }
-        await save_fhir_copy(self.db, "Task", str(process.id), "ingestion_process", process.id, fhir_json)
+        await save_fhir_copy(self.db, "Task", str(process.id), "ingestion_process", process.id, fhir_json, datetime.utcnow)
         return process
     
     async def list_ingestion_processes(self):

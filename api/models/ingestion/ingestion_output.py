@@ -1,10 +1,10 @@
 from sqlalchemy import (
-    Column, Text, JSON, TIMESTAMP, ForeignKey, Boolean, Numeric
+    Column, Text, JSON, DateTime, ForeignKey, Boolean, Numeric
 )
 from sqlalchemy.dialects.postgresql import UUID
 import uuid
 from database import Base
-
+from datetime import datetime
 
 class IngestionOutput(Base):
     __tablename__ = "ingestion_output"
@@ -14,4 +14,4 @@ class IngestionOutput(Base):
     structured_json = Column(JSON)
     confidence_score = Column(Numeric(5, 2))
     validated = Column(Boolean, default=False)
-    created_at = Column(TIMESTAMP)
+    created_at = Column(DateTime(timezone=True), default=datetime.utcnow)

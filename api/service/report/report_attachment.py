@@ -3,6 +3,7 @@ from repository.report.report_attachment import ReportAttachmentRepository
 from schema.report.report_attachment import ReportAttachmentCreate
 from sqlalchemy.ext.asyncio import AsyncSession
 from service.utils import save_fhir_copy
+from datetime import datetime
 
 class ReportAttachmentService:
     def __init__(self, db: AsyncSession):
@@ -22,9 +23,9 @@ class ReportAttachmentService:
                     "title": attachment.filename
                 }
             }],
-            "context": {"related": [{"reference": f"{attachment.fhir_path}/{attachment.related_report_id}"}]}
+            # "context": {"related": [{"reference": f"{attachment.fhir_path}/{attachment.related_report_id}"}]}
         }
-        await save_fhir_copy(self.db, "DocumentReference", str(attachment.id), "report_attachment", attachment.id, fhir_json)
+        await save_fhir_copy(self.db, "DocumentReference", str(attachment.id), "report_attachment", attachment.id, fhir_json, datetime.utcnow)
         return attachment
     
     async def list_attachments(self):

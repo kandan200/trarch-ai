@@ -1,14 +1,15 @@
 from sqlalchemy import (
-    Column, String, Text, JSON, TIMESTAMP, Date
+    Column, String, Text, JSON, DateTime, Date
 )
 from sqlalchemy.dialects.postgresql import UUID
 import uuid
 from database import Base
+from datetime import datetime
 
 class MedicationOrder(Base):
     __tablename__ = "medication_order"
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    order_id = Column(String(128), unique=True)
+    order_id = Column(String(128))
     patient_id = Column(String(128))
     encounter_id = Column(String(128))
     medication_name = Column(Text)
@@ -21,4 +22,4 @@ class MedicationOrder(Base):
     ndc_code = Column(String(32))
     provenance = Column(JSON)
     fhir_path = Column(Text, default="MedicationRequest")
-    created_at = Column(TIMESTAMP)
+    created_at = Column(DateTime(timezone=True), default=datetime.utcnow)

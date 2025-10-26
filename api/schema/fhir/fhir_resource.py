@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Optional, Any, Dict
 from uuid import UUID
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 class FHIRResourceBase(BaseModel):
     resource_type: Optional[str]
@@ -12,7 +12,7 @@ class FHIRResourceBase(BaseModel):
     created_at: Optional[datetime]
 
 class FHIRResourceCreate(FHIRResourceBase):
-    pass
+    created_at: datetime = Field(default_factory=datetime.utcnow)
 
 class FHIRResourceRead(FHIRResourceBase):
     id: UUID

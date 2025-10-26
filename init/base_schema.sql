@@ -210,14 +210,13 @@ CREATE TABLE IF NOT EXISTS ingestion_attachment (
   created_at TIMESTAMP DEFAULT now()
 );
 
-
 ---------------------------------------------------------
 -- Laboratory & Diagnostic Extensions
 ---------------------------------------------------------
 
 CREATE TABLE IF NOT EXISTS lab_order (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  order_id VARCHAR(128) UNIQUE NOT NULL,
+  order_id VARCHAR(128) NOT NULL,
   patient_id VARCHAR(128),
   encounter_id VARCHAR(128),
   requester_id VARCHAR(128),
@@ -226,6 +225,7 @@ CREATE TABLE IF NOT EXISTS lab_order (
   status VARCHAR(32) DEFAULT 'active',
   order_payload JSONB,
   provenance JSONB,
+  fhir_path VARCHAR(300),
   created_at TIMESTAMP WITH TIME ZONE DEFAULT now()
 );
 
@@ -240,6 +240,7 @@ CREATE TABLE IF NOT EXISTS diagnostic_report (
   report_text TEXT,
   report_json JSONB,
   document_id UUID REFERENCES document(id),
+  fhir_path VARCHAR(300),
   provenance JSONB,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT now()
 );
@@ -258,6 +259,7 @@ CREATE TABLE IF NOT EXISTS lab_result (
   abnormal_flag VARCHAR(16),
   specimen_datetime TIMESTAMP WITH TIME ZONE,
   result_status VARCHAR(32) DEFAULT 'final',
+  fhir_path VARCHAR(300),
   provenance JSONB,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT now()
 );
@@ -273,13 +275,14 @@ CREATE TABLE IF NOT EXISTS imaging_report (
   finding_text TEXT,
   impression_text TEXT,
   dcm_reference TEXT,
+  fhir_path VARCHAR(300),
   provenance JSONB,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT now()
 );
 
 CREATE TABLE IF NOT EXISTS procedure_order (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  order_id VARCHAR(128) UNIQUE,
+  order_id VARCHAR(128),
   patient_id VARCHAR(128),
   encounter_id VARCHAR(128),
   procedure_code VARCHAR(64),
@@ -287,6 +290,7 @@ CREATE TABLE IF NOT EXISTS procedure_order (
   requested_datetime TIMESTAMP WITH TIME ZONE,
   status VARCHAR(32) DEFAULT 'requested',
   provenance JSONB,
+  fhir_path VARCHAR(300),
   created_at TIMESTAMP WITH TIME ZONE DEFAULT now()
 );
 
@@ -301,21 +305,21 @@ CREATE TABLE IF NOT EXISTS procedure_report (
 );
 
 CREATE TABLE IF NOT EXISTS medication_order (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  order_id VARCHAR(128) UNIQUE,
-  extracted_note_id UUID REFERENCES extracted_note(id),
-  patient_id VARCHAR(128),
-  encounter_id VARCHAR(128),
-  medication_name TEXT,
-  dose TEXT,
-  route TEXT,
-  frequency TEXT,
-  start_date DATE,
-  end_date DATE,
-  status VARCHAR(32) DEFAULT 'active',
-  ndc_code VARCHAR(32),
-  provenance JSONB,
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT now()
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    order_id VARCHAR(128),
+    patient_id VARCHAR(128),
+    encounter_id VARCHAR(128),
+    medication_name TEXT,
+    dose TEXT,
+    route TEXT,
+    frequency TEXT,
+    start_date DATE,
+    end_date DATE,
+    status VARCHAR(32) DEFAULT 'active',
+    ndc_code VARCHAR(32),
+    provenance JSON,
+    fhir_path TEXT DEFAULT 'MedicationRequest',
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS allergy (

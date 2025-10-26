@@ -3,7 +3,7 @@ from repository.ingestion.ingestion_laboratory_report import IngestionLaboratory
 from schema.ingestion.ingestion_laboratory_report import IngestionLaboratoryReportCreate
 from sqlalchemy.ext.asyncio import AsyncSession
 from service.utils import save_fhir_copy
-
+from datetime import datetime
 
 class IngestionLaboratoryReportService:
     def __init__(self, db: AsyncSession):
@@ -15,13 +15,13 @@ class IngestionLaboratoryReportService:
         fhir_json = {
             "resourceType": "DiagnosticReport",
             "id": str(lab.id),
-            "status": lab.status,
+            # "status": lab.status,
             "category": [{"text": "laboratory"}],
-            "code": {"text": lab.test_name},
+            "lab": {"text": lab.source_lab},
             "subject": {"reference": f"Patient/{lab.patient_id}"},
-            "result": [{"reference": f"Observation/{lab.observation_id}"}],
+            # "result": [{"reference": f"Observation/{lab.observation_id}"}],
         }
-        await save_fhir_copy(self.db, "DiagnosticReport", str(lab.id), "ingestion_laboratory_report", lab.id, fhir_json)
+        await save_fhir_copy(self.db, "DiagnosticReport", str(lab.id), "ingestion_laboratory_report", lab.id, fhir_json, datetime.utcnow)
         return lab
     
     async def list_laboratory_reports(self):

@@ -1,5 +1,5 @@
 from sqlalchemy import (
-    Column, String, Text, JSON, TIMESTAMP, ForeignKey,
+    Column, String, Text, JSON, DateTime, ForeignKey,
 )
 from sqlalchemy.dialects.postgresql import UUID
 import uuid
@@ -14,8 +14,9 @@ class IngestionProcess(Base):
     model_name = Column(Text)
     model_version = Column(Text)
     parameters = Column(JSON)
-    started_at = Column(TIMESTAMP)
-    completed_at = Column(TIMESTAMP)
+    started_at = Column(DateTime(timezone=True))
+    completed_at = Column(DateTime(timezone=True))
     status = Column(String(32), default='completed')
     log = Column(Text)
+
 

@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Optional
 from uuid import UUID
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 class IngestionAttachmentBase(BaseModel):
     parent_resource: Optional[str]
@@ -14,7 +14,7 @@ class IngestionAttachmentBase(BaseModel):
     created_at: Optional[datetime]
 
 class IngestionAttachmentCreate(IngestionAttachmentBase):
-    pass
+    created_at: datetime = Field(default_factory=datetime.utcnow)
 
 class IngestionAttachmentRead(IngestionAttachmentBase):
     id: UUID

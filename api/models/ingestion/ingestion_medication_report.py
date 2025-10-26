@@ -1,9 +1,10 @@
 from sqlalchemy import (
-    Column, Text, TIMESTAMP, JSON, ForeignKey
+    Column, Text, DateTime, JSON, ForeignKey
 )
 from sqlalchemy.dialects.postgresql import UUID
 import uuid
 from database import Base
+from datetime import datetime
 
 
 class IngestionMedicationReport(Base):
@@ -21,4 +22,4 @@ class IngestionMedicationReport(Base):
     report_text = Column(Text)
     provenance = Column(JSON)
     fhir_path = Column(Text, default='MedicationStatement')
-    created_at = Column(TIMESTAMP)
+    created_at = Column(DateTime(timezone=True), default=datetime.utcnow)

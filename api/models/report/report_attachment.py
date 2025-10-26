@@ -1,9 +1,10 @@
 from sqlalchemy import (
-    Column, Text, TIMESTAMP
+    Column, Text, DateTime
 )
 from sqlalchemy.dialects.postgresql import UUID
 import uuid
 from database import Base
+from datetime import datetime
 
 
 class ReportAttachment(Base):
@@ -15,4 +16,4 @@ class ReportAttachment(Base):
     s3_path = Column(Text)
     mime_type = Column(Text)
     fhir_path = Column(Text, default="Observation")
-    created_at = Column(TIMESTAMP)
+    created_at = Column(DateTime(timezone=True), default=datetime.utcnow)

@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Optional, Any, Dict
 from uuid import UUID
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 class DiagnosticReportBase(BaseModel):
     report_id: Optional[str]
@@ -17,7 +17,7 @@ class DiagnosticReportBase(BaseModel):
     created_at: Optional[datetime]
 
 class DiagnosticReportCreate(DiagnosticReportBase):
-    pass
+    created_at: datetime = Field(default_factory=datetime.utcnow)
 
 class DiagnosticReportRead(DiagnosticReportBase):
     id: UUID
