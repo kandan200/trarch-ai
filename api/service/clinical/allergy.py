@@ -3,6 +3,7 @@ from repository.clinical.allergy import AllergyRepository
 from schema.clinical.allergy import AllergyCreate
 from sqlalchemy.ext.asyncio import AsyncSession
 from service.utils import save_fhir_copy
+from datetime import datetime
 
 
 class AllergyService:
@@ -17,9 +18,9 @@ class AllergyService:
         fhir_json = {
             "resourceType": "AllergyIntolerance",
             "id": str(allergy.id),
-            "clinicalStatus": {"text": allergy.clinical_status},
-            "verificationStatus": {"text": allergy.verification_status},
-            "code": {"text": allergy.allergen},
+            "substance": {"text": allergy.substance},
+            "severity": {"text": allergy.severity},
+            # "code": {"text": allergy.allergen},
             "patient": {"reference": f"Patient/{allergy.patient_id}"},
             "reaction": [{"manifestation": [{"text": allergy.reaction}]}]
             if allergy.reaction
@@ -33,6 +34,7 @@ class AllergyService:
             "allergy",
             allergy.id,
             fhir_json,
+            datetime.utcnow
         )
         return allergy
 

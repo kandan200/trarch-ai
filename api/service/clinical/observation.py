@@ -3,6 +3,7 @@ from repository.clinical.observation import ObservationRepository
 from schema.clinical.observation import ObservationCreate
 from sqlalchemy.ext.asyncio import AsyncSession
 from service.utils import save_fhir_copy
+from datetime import datetime
 
 class ObservationService:
     def __init__(self, db: AsyncSession):
@@ -16,10 +17,10 @@ class ObservationService:
             "id": str(obs.id),
             "status": obs.status,
             "code": {"text": obs.code},
-            "valueQuantity": {"value": obs.value, "unit": obs.unit},
+            "valueQuantity": {"value": obs.value_quantity, "unit": obs.value_unit},
             "subject": {"reference": f"Patient/{obs.patient_id}"}
         }
-        await save_fhir_copy(self.db, "Observation", str(obs.id), "observation", obs.id, fhir_json)
+        await save_fhir_copy(self.db, "Observation", str(obs.id), "observation", obs.id, fhir_json, datetime.utcnow)
         return obs
 
     async def list_observation(self):

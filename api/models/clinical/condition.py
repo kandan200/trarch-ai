@@ -1,9 +1,8 @@
-from sqlalchemy import Column, String, Text, Float, TIMESTAMP, ForeignKey
+from sqlalchemy import Column, String, Text, Float, DateTime, ForeignKey
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy.sql import func
-from sqlalchemy.orm import relationship
 import uuid
 from database import Base
+from datetime import datetime
 
 class Condition(Base):
     __tablename__ = "condition"
@@ -16,10 +15,10 @@ class Condition(Base):
     category = Column(String(64))
     code = Column(Text, nullable=False)
     display = Column(Text)
-    onset_date = Column(TIMESTAMP)
-    abatement_date = Column(TIMESTAMP)
+    onset_date = Column(DateTime(timezone=True))
+    abatement_date = Column(DateTime(timezone=True))
     severity = Column(String(32))
     recorded_by = Column(String(128))
     note = Column(Text)
     fhir_path = Column(Text, default="Condition")
-    created_at = Column(TIMESTAMP, server_default=func.now())
+    created_at = Column(DateTime(timezone=True), default=datetime.utcnow)

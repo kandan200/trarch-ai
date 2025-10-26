@@ -9,7 +9,7 @@ class LabResult(Base):
     __tablename__ = "lab_result"
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     diagnostic_report_id = Column(UUID(as_uuid=True))
-    extracted_note_id = Column(UUID(as_uuid=True))
+    # extracted_note_id = Column(UUID(as_uuid=True))
     patient_id = Column(String(128))
     encounter_id = Column(String(128))
     test_name = Column(Text)

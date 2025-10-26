@@ -1,9 +1,11 @@
 from sqlalchemy import (
-    Column, String, Text, JSON, TIMESTAMP
+    Column, String, Text, JSON, DateTime
 )
 from sqlalchemy.dialects.postgresql import UUID
 import uuid
 from database import Base
+from datetime import datetime
+
 
 class Allergy(Base):
     __tablename__ = "allergy"
@@ -15,4 +17,4 @@ class Allergy(Base):
     status = Column(String(32), default="active")
     provenance = Column(JSON)
     fhir_path = Column(Text, default="AllergyIntolerance")
-    created_at = Column(TIMESTAMP)
+    created_at = Column(DateTime(timezone=True), default=datetime.utcnow)

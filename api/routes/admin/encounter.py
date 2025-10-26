@@ -5,7 +5,7 @@ from service.admin.encounter import EncounterService
 from schema.admin.encounter import EncounterCreate, EncounterRead
 import uuid
 
-router = APIRouter(prefix="/api", tags=["FHIR Resources"])
+router = APIRouter(prefix="/api", tags=["Admin"])
 
 @router.post("/encounter", response_model=EncounterRead)
 async def create_encounter(payload: EncounterCreate, db: AsyncSession = Depends(get_db)):

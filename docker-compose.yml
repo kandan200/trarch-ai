@@ -1,8 +1,8 @@
 services:
-  db:
+  api_db:
     image: postgres:15-alpine
-    container_name: trarch_postgres
     restart: unless-stopped
+    container_name: api_db
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
@@ -15,22 +15,22 @@ services:
     networks:
       - medical_net
 
-  fhir:
-    image: hapiproject/hapi:v6.6.0
-    container_name: hapi_fhir
-    restart: unless-stopped
-    ports:
-      - "8081:8080"
-    environment:
-      - HAPI_FHIR_VERSION=R4
-      - hapi.fhir.db.url=jdbc:postgresql://fhir-db:5433/hapi
-      - hapi.fhir.db.username=admin
-      - hapi.fhir.db.password=admin
-      - hapi.fhir.db.driver=org.postgresql.Driver
-    depends_on:
-      - fhir-db
-    networks:
-      - medical_net
+  # fhir:
+  #   image: hapiproject/hapi:v6.6.0
+  #   container_name: hapi_fhir
+  #   restart: unless-stopped
+  #   ports:
+  #     - "8081:8080"
+  #   environment:
+  #     - HAPI_FHIR_VERSION=R4
+  #     - hapi.fhir.db.url=jdbc:postgresql://fhir-db:5433/hapi
+  #     - hapi.fhir.db.username=admin
+  #     - hapi.fhir.db.password=admin
+  #     - hapi.fhir.db.driver=org.postgresql.Driver
+  #   depends_on:
+  #     - fhir-db
+  #   networks:
+  #     - medical_net
 
   fhir-db:
     image: postgres:16
@@ -48,18 +48,24 @@ services:
       - medical_net
 
   api:
+    container_name: api
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+    working_dir: /app
     build:
       context: .
-    container_name: trarch_api
     ports:
       - "8000:8000"
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: medical_ai
-      POSTGRES_HOST: medical_postgres
+      POSTGRES_HOST: api_db
     depends_on:
-      - db
+      - api_db
+    networks:
+      - medical_net
+    volumes:
+      - ./api:/app
 
 networks:
   medical_net:

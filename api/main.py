@@ -11,8 +11,7 @@ from routes.ingestion import (
 from routes.orders import lab_order, medication_order, procedure_order
 from routes.report import diagnostic_report, imaging_report, lab_result, procedure_report
 
-app = FastAPI(title="Medical Record Transformation API")
-
+app = FastAPI(title="TrarchAI API")
 for r in [
     observation.router, condition.router, practitioner.router, allergy.router,patient.router, encounter.router, 
     fhir_resource.router, provenance_event.router, ingestion_attachment.router, ingestion_document.router, 
@@ -23,7 +22,6 @@ for r in [
 ]:
     app.include_router(r)
 
-app = FastAPI(title="TrarchAI API")
 
 @app.get("/")
 def root():

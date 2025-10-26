@@ -28,3 +28,153 @@
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 replay_pid*
+
+# ---------------------------
+# Python Artifacts
+# ---------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Distribution / packaging
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+.pyre/
+.mypy_cache/
+
+# ---------------------------
+# IDE / Editor files
+# ---------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+*.bak
+*.tmp
+*.orig
+*.log
+
+# ---------------------------
+# OS generated files
+# ---------------------------
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# ---------------------------
+# Environment & secrets
+# ---------------------------
+.env
+.env.*
+*.env
+*.secret
+*.key
+*.pem
+secrets/
+credentials.json
+
+# ---------------------------
+# Database & data volumes
+# ---------------------------
+data/
+init/
+*.db
+*.sqlite3
+*.sql
+*.dump
+*.tar
+*.gz
+
+# ---------------------------
+# Docker
+# ---------------------------
+# Local volumes and intermediate builds
+**/Dockerfile~
+**/docker-compose.override.yml
+**/docker-compose.dev.yml
+**/docker-compose.local.yml
+**/docker-compose.yml.save
+docker-compose.override.yml
+.docker/
+.dockerignore
+logs/
+tmp/
+*~lock.json
+*~lock.yaml
+
+# Ignore container build cache
+__docker_cache__/
+.cache/
+*.bak
+
+# ---------------------------
+# Node / Frontend (if added later)
+# ---------------------------
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+package-lock.json
+
+# ---------------------------
+# FastAPI specific
+# ---------------------------
+# Compiled migrations / alembic
+alembic/
+migrations/
+*.db-journal
+*.pid
+
+# ---------------------------
+# Miscellaneous
+# ---------------------------
+*.ipynb_checkpoints
+*.pkl
+*.csv
+*.tsv
+*.parquet
+*.feather
+*.h5
+*.log

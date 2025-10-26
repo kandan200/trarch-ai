@@ -1,6 +1,23 @@
 -- Enable UUID generation
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
+
+CREATE TABLE IF NOT EXISTS document (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  source_path TEXT,
+  file_name TEXT,
+  mime_type VARCHAR(64),
+  uploader_id VARCHAR(128),
+  document_category VARCHAR(64),  -- 'outpatient', 'lab', 'imaging', 'medication'
+  received_at TIMESTAMP DEFAULT now(),
+  status VARCHAR(32) DEFAULT 'pending',
+  notes TEXT
+);
+
+
+CREATE TABLE IF NOT EXISTS extracted_note (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid()
+);
 ---------------------------------------------------------
 -- A. INGESTION LAYER
 ---------------------------------------------------------
@@ -165,7 +182,8 @@ CREATE TABLE IF NOT EXISTS fhir_resource (
   source_table VARCHAR(64),
   source_record_id UUID,
   fhir_json JSONB,
-  created_at TIMESTAMP DEFAULT now()
+  created_at TIMESTAMP DEFAULT now(),
+  last_updated_at TIMESTAMP DEFAULT now()
 );
 
 -- Provenance / audit trail for FHIR and ingestion mappings
@@ -229,7 +247,6 @@ CREATE TABLE IF NOT EXISTS diagnostic_report (
 CREATE TABLE IF NOT EXISTS lab_result (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   diagnostic_report_id UUID REFERENCES diagnostic_report(id),
-  extracted_note_id UUID REFERENCES extracted_note(id),
   patient_id VARCHAR(128),
   encounter_id VARCHAR(128),
   test_name TEXT,
@@ -302,15 +319,15 @@ CREATE TABLE IF NOT EXISTS medication_order (
 );
 
 CREATE TABLE IF NOT EXISTS allergy (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  extracted_note_id UUID REFERENCES extracted_note(id),
-  patient_id VARCHAR(128),
-  substance TEXT,
-  reaction TEXT,
-  severity VARCHAR(32),
-  status VARCHAR(32) DEFAULT 'active',
-  provenance JSONB,
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT now()
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    patient_id VARCHAR(128),
+    substance TEXT,
+    reaction TEXT,
+    severity VARCHAR(32),
+    status VARCHAR(32) DEFAULT 'active',
+    provenance JSON,
+    fhir_path TEXT DEFAULT 'AllergyIntolerance',
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS report_attachment (

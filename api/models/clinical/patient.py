@@ -1,9 +1,10 @@
 from sqlalchemy import (
-    Column, String, Text, Date, JSON, TIMESTAMP,
+    Column, String, Text, Date, JSON, DateTime
 )
 from sqlalchemy.dialects.postgresql import UUID
 import uuid
 from database import Base
+from datetime import datetime
 
 
 class Patient(Base):
@@ -16,4 +17,4 @@ class Patient(Base):
     birth_date = Column(Date)
     address = Column(JSON)
     telecom = Column(JSON)
-    created_at = Column(TIMESTAMP)
+    created_at = Column(DateTime(timezone=True), default=datetime.utcnow)

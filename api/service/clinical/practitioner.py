@@ -2,6 +2,7 @@ from repository.clinical.practitioner import PractitionerRepository
 from schema.clinical.practitioner import PractitionerCreate
 from sqlalchemy.ext.asyncio import AsyncSession
 from service.utils import save_fhir_copy
+from datetime import datetime
 
 
 class PractitionerService:
@@ -15,9 +16,9 @@ class PractitionerService:
         fhir_json = {
             "resourceType": "Practitioner",
             "id": str(prac.id),
-            "name": [{"text": f"{prac.first_name} {prac.last_name}"}],
-            "qualification": [{"code": {"text": prac.specialty}}],
-            "telecom": [{"system": "phone", "value": prac.phone}],
+            "name": [{"text": f"{prac.name}"}],
+            "qualification": [{"code": {"text": prac.role}}],
+            "telecom": [{"system": "phone", "value": prac.telecom}],
         }
 
         await save_fhir_copy(
@@ -27,6 +28,7 @@ class PractitionerService:
             "practitioner",
             prac.id,
             fhir_json,
+            datetime.utcnow
         )
         return prac
 

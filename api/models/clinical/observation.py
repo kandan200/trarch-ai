@@ -1,9 +1,11 @@
-from sqlalchemy import Column, String, Text, Float, TIMESTAMP, ForeignKey
+from sqlalchemy import Column, String, Text, Float, DateTime, ForeignKey
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
 import uuid
 from database import Base
+from datetime import datetime
+
 
 class Observation(Base):
     __tablename__ = "observation"
@@ -15,11 +17,11 @@ class Observation(Base):
     category = Column(String(64))
     code = Column(Text, nullable=False)
     display = Column(Text)
-    effective_datetime = Column(TIMESTAMP)
+    effective_datetime = Column(DateTime(timezone=True), default=datetime.utcnow)
     value_quantity = Column(Float)
     value_unit = Column(String(32))
     interpretation = Column(String(64))
     note = Column(Text)
     performer = Column(String(128))
     fhir_path = Column(Text, default="Observation")
-    created_at = Column(TIMESTAMP, server_default=func.now())
+    created_at = Column(DateTime(timezone=True), default=datetime.utcnow)
